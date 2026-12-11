@@ -1057,18 +1057,19 @@ footer{background:#081117;color:rgba(255,255,255,.68);padding:70px 0 40px;font-s
         <div class="c-row"><small>Хаяг</small><span>Сүхбаатар дүүрэг, 8-р хороо,<br>Velox Office 208</span></div>
       </div>
     </div>
-    <form class="rv" onsubmit="event.preventDefault();document.getElementById('ok').style.display='block';this.reset();">
+    <form class="rv" id="bookForm">
       <h3>Захиалгын хүсэлт</h3>
       <p>Бид 24 цагийн дотор эргэн холбогдоно.</p>
-      <div class="f"><label>Таны нэр</label><input required placeholder="Овог, нэр"></div>
-      <div class="f"><label>Утасны дугаар</label><input required type="tel" placeholder="9911-2233"></div>
+      <div class="f"><label>Таны нэр</label><input name="Нэр" required placeholder="Овог, нэр"></div>
+      <div class="f"><label>Утасны дугаар</label><input name="Утас" required type="tel" placeholder="9911-2233"></div>
       <div class="two">
-        <div class="f"><label>Аялах сар</label><select><option>1-р сар</option><option>2-р сар</option><option>3-р сар</option><option>4-р сар</option><option>5-р сар</option><option>6-р сар</option><option>7-р сар</option><option>8-р сар</option><option>9-р сар</option><option>10-р сар</option><option>11-р сар</option><option>12-р сар</option></select></div>
-        <div class="f"><label>Хүний тоо</label><select><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></div>
+        <div class="f"><label>Аялах сар</label><select name="Аялах сар"><option>1-р сар</option><option>2-р сар</option><option>3-р сар</option><option>4-р сар</option><option>5-р сар</option><option>6-р сар</option><option>7-р сар</option><option>8-р сар</option><option>9-р сар</option><option>10-р сар</option><option>11-р сар</option><option>12-р сар</option></select></div>
+        <div class="f"><label>Хүний тоо</label><select name="Хүний тоо"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></div>
       </div>
-      <div class="f"><label>Ресорт</label><select><option>Dusit Thani Mactan</option><option>J Park Island Resort</option><option>Зөвлөгөө авмаар байна</option></select></div>
-      <div class="f"><label>Нэмэлт мэдээлэл</label><textarea rows="2" placeholder="Хүүхэдтэй эсэх, хүсэлт..."></textarea></div>
+      <div class="f"><label>Ресорт</label><select name="Ресорт"><option>Dusit Thani Mactan</option><option>J Park Island Resort</option><option>Зөвлөгөө авмаар байна</option></select></div>
+      <div class="f"><label>Нэмэлт мэдээлэл</label><textarea name="Нэмэлт мэдээлэл" rows="2" placeholder="Хүүхэдтэй эсэх, хүсэлт..."></textarea></div>
       <button class="btn btn-dark" type="submit">Хүсэлт илгээх <span class="arrow"></span></button>
+      <div class="ok" id="err" style="background:#f6d9d6">Уучлаарай, хүсэлт илгээгдсэнгүй. 7220-1110 дугаарт залгаарай.</div>
       <div class="ok" id="ok">Баярлалаа! Таны хүсэлтийг хүлээж авлаа. Бид удахгүй холбогдоно.</div>
     </form>
   </div>
@@ -1128,6 +1129,22 @@ function tab(k){
     document.getElementById('p-'+n).classList.toggle('on',n===k);
   });
 }
+// booking form -> email (FormSubmit)
+(function(){
+  const f=document.getElementById('bookForm');if(!f)return;
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const b=f.querySelector('button[type=submit]'),ok=document.getElementById('ok'),er=document.getElementById('err');
+    ok.style.display=er.style.display='none';b.disabled=true;const t=b.innerHTML;b.textContent='Илгээж байна...';
+    const d=Object.fromEntries(new FormData(f));
+    d._subject='Шинэ аяллын захиалга — '+(d['Нэр']||'');d._template='table';d._captcha='false';
+    try{
+      const r=await fetch('https://formsubmit.co/ajax/scapeinternational@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});
+      if(!r.ok)throw 0; ok.style.display='block'; f.reset();
+    }catch(_){er.style.display='block'}
+    b.disabled=false;b.innerHTML=t;
+  });
+})();
 // calculator
 function fmt(n){return n.toLocaleString('en-US')+'₮'}
 function st(id,d){
